@@ -595,6 +595,13 @@
   body.dark-bg #nav .dot.active{background:var(--accent)}
 
   #hint{position:fixed;bottom:2.4vh;right:2.5vw;z-index:30;font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;opacity:.4;color:var(--ink-tint, currentColor)}
+  .slide-brand-logo{
+    position:absolute;top:4.2vh;left:50%;z-index:35;transform:translateX(-50%);
+    width:min(7.2vw,116px);padding:6px 10px;box-sizing:content-box;
+    background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.08);
+    box-shadow:0 2px 12px rgba(0,0,0,.08);line-height:0;pointer-events:none
+  }
+  .slide-brand-logo img{display:block;width:100%;height:auto}
   body.dark-bg #hint{color:var(--paper);opacity:.4}
   body.low-power #hint{color:var(--accent);opacity:.72}
   body.dark-bg.low-power #hint{color:var(--paper);opacity:.72}
@@ -1238,6 +1245,10 @@
 
   /* ============ 整合预览专用 ============ */
   .integrated-deck > .slide:not(.integrated){display:none}
+  body.export-mode #deck{width:100vw!important;transform:none!important;transition:none!important}
+  body.export-mode #deck > .slide.integrated{display:none!important}
+  body.export-mode #deck > .slide.integrated.export-active{display:flex!important}
+  body.export-mode #nav,body.export-mode #hint{display:none!important}
   .four-ops{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border-subtle);flex:1;min-height:0;border-top:2px solid var(--accent)}
   .four-op{background:var(--paper);padding:2.8vh 1.5vw;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
   .four-op .op-no{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.1em;color:var(--accent)}
@@ -1946,6 +1957,14 @@ const slides=deck.querySelectorAll('.slide.integrated');
 const nav=document.getElementById('nav');
 let idx=0,total=slides.length,lock=false;
 
+slides.forEach(slide=>{
+  const brand=document.createElement('div');
+  brand.className='slide-brand-logo';
+  brand.setAttribute('aria-label','Philips');
+  brand.innerHTML='<img src="images/philips-logo.png" alt="PHILIPS">';
+  slide.appendChild(brand);
+});
+
 deck.style.width=(total*100)+'vw';
 
 slides.forEach((s,i)=>{
@@ -1962,6 +1981,7 @@ function go(n){
   deck.style.transform=`translateX(${-idx*100}vw)`;
   nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
   const el=slides[idx];
+  slides.forEach((s,i)=>s.classList.toggle('export-active',i===idx));
   const isDark = el.classList.contains('dark') || el.classList.contains('accent');
   document.body.classList.toggle('dark-bg', isDark);
   darkMode = isDark;
@@ -2052,6 +2072,7 @@ addEventListener('touchend',e=>{
 },{passive:true});
 
 const initialSlideParam = new URLSearchParams(location.search).get('slide');
+if(new URLSearchParams(location.search).get('export')==='1') document.body.classList.add('export-mode','low-power');
 const initialSlide = initialSlideParam ? Number(initialSlideParam) - 1 : 0;
 go(Number.isFinite(initialSlide) ? initialSlide : 0);
 </script>
